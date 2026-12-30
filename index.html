@@ -22,7 +22,8 @@
 
 #author-toggle{position:fixed;left:20px;bottom:20px;z-index:12;background:#080d21ed;font-size:10px}#author-panel{position:fixed;right:0;top:0;bottom:0;width:min(460px,100vw);z-index:20;background:#080d21f8;border-left:1px solid #d5ae9860;padding:22px;overflow:auto;font:13px/1.6 system-ui;color:var(--ink);box-shadow:-20px 0 60px #0006}#author-panel[hidden]{display:none}#author-panel h2{font:24px/1.2 Georgia;margin:0 0 12px}#author-panel p{margin:0 0 12px}#author-panel .author-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}#author-panel button{border:1px solid #d5ae9860;background:#d5ae9810;border-radius:20px;color:var(--ink);font:12px system-ui;padding:10px 14px}#author-panel label{font:11px/1.5 system-ui;letter-spacing:.03em;text-transform:none;margin:12px 0 4px}#author-panel textarea{font:14px/1.5 system-ui;min-height:65px;padding:10px;white-space:pre-wrap}#author-panel input{font:14px system-ui;padding:10px}.author-field{border-top:1px solid #ffffff15;padding-top:5px}.author-picked{outline:1px dashed var(--accent);outline-offset:4px}#author-status{color:var(--accent);min-height:22px}#author-panel .author-help{color:var(--muted);font-size:12px}
 </style></head><body>
-<canvas id="sky" aria-hidden="true"></canvas><header><a class="brand" href="#home"><span>✧</span> Midnight, with you</a><nav aria-label="Main navigation"><a href="#moments">Little wishes</a><a href="#letter">The letter</a><a href="#reply">Your reply</a></nav><button class="sound" id="color">Change the starlight ↗</button></header>
+<canvas id="sky" aria-hidden="true"></canvas><canvas id="celebration3d" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100dvh;z-index:-1;pointer-events:none;opacity:0.88;"></canvas>
+<script src="https://cloudflare.com"></script><header><a class="brand" href="#home"><span>✧</span> Midnight, with you</a><nav aria-label="Main navigation"><a href="#moments">Little wishes</a><a href="#letter">The letter</a><a href="#reply">Your reply</a></nav><button class="sound" id="color">Change the starlight ↗</button></header>
 <main><section class="hero" id="home"><div class="eyebrow">A new year. A sky full of possibilities.</div><h1>Another year.<br>Still, <em>you.</em></h1><p class="intro">Of all the stars I could wish upon,<br>I'd choose the one that led me to you.</p><a class="pill" href="#moments">Open your midnight wish <span>↓</span></a><span class="margin-year">2027 · OUR NEXT CHAPTER</span><div class="hero-bottom"><span>01 / A LITTLE BEGINNING</span><span>Move gently. The stars will follow.</span></div></section>
 <section id="moments"><div class="reveal"><div class="eyebrow">01 / Little wishes</div><h2>For the days<br><em>we haven't met yet.</em></h2><p class="section-copy">Not resolutions. Just a few quiet hopes for our next trip around the sun.</p></div><div class="notes reveal"><article class="note"><span class="n">I / MORE ORDINARY MAGIC</span><h3>The everyday kind of beautiful.</h3><p contenteditable="true" role="textbox" aria-label="Edit first wish" data-save="note0">Slow mornings, long walks, and a little more time with our phones forgotten.</p></article><article class="note"><span class="n">II / A LITTLE COURAGE</span><h3>A world worth discovering.</h3><p contenteditable="true" role="textbox" aria-label="Edit second wish" data-save="note1">New places, brave beginnings, and saying yes to the dreams we keep saving for later.</p></article><article class="note"><span class="n">III / ALWAYS A SOFT PLACE</span><h3>Home, wherever we are.</h3><p contenteditable="true" role="textbox" aria-label="Edit third wish" data-save="note2">A hand to hold when the days get heavy. A reminder that we are on the same side.</p></article></div><p class="edit-hint">Make these wishes yours: open Author mode to edit any text. <span id="save-state">Edits are saved on this device when browser storage is available.</span></p></section>
 <section id="letter"><div class="eyebrow reveal">02 / From my heart</div><div class="letter-layout"><div class="reveal"><h2>A small letter.<br><em>A whole lot of love.</em></h2><p class="section-copy">For my favorite person,<br>at the edge of a brand-new year.</p><p class="edit-hint">Open Author mode to edit the letter, signature or any text.<br>Saved edits stay in this browser; they do not change anyone else's copy.</p><button class="pill" id="export" style="margin-top:20px">Save a personalized HTML ↓</button></div><div class="letter reveal"><div class="letter-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Edit personal letter" data-save="letter">My love,
@@ -141,4 +142,231 @@ if (form && form.action.includes('formspree.io')) {
     }
   }, true);
 }
+</script><script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || typeof THREE === 'undefined') return;
+  const canvas = document.getElementById('celebration3d');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = window.innerWidth < 768 ? 17 : 13;
+
+  // Warm radial glow texture
+  const glowTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(255,248,232,1)');
+    grad.addColorStop(0.3, 'rgba(245,190,135,0.65)');
+    grad.addColorStop(1, 'rgba(245,160,100,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  })();
+
+  // --- 1. PLAYFUL GLOWING 3D SKY LANTERNS ---
+  const lanterns = [];
+  const lanternGeo = new THREE.CylinderGeometry(0.21, 0.13, 0.42, 16, 1, true);
+  const count = window.innerWidth < 768 ? 14 : 22;
+
+  function randomMarginX() {
+    // Bias lanterns toward left & right edges so center text stays crystal clear
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const spread = window.innerWidth < 768 ? 4.2 : 8.5;
+    return side * (1.2 + Math.random() * spread);
+  }
+
+  for (let i = 0; i < count; i++) {
+    const group = new THREE.Group();
+    const bodyMat = new THREE.MeshBasicMaterial({
+      color: 0xffc285,
+      transparent: true,
+      opacity: 0.65,
+      side: THREE.DoubleSide
+    });
+    const body = new THREE.Mesh(lanternGeo, bodyMat);
+    const haloMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xffa463,
+      transparent: true,
+      opacity: 0.7,
+      blending: THREE.AdditiveBlending
+    });
+    const halo = new THREE.Sprite(haloMat);
+    halo.scale.set(1.45, 1.45, 1);
+    group.add(body, halo);
+
+    const scale = 0.5 + Math.random() * 0.7;
+    group.scale.setScalar(scale);
+    group.position.set(randomMarginX(), (Math.random() - 0.5) * 16, -3 - Math.random() * 9);
+    group.userData = {
+      vx: 0,
+      vy: 0,
+      speedY: 0.004 + Math.random() * 0.0045,
+      swaySpeed: 0.45 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      bodyMat,
+      haloMat
+    };
+    scene.add(group);
+    lanterns.push(group);
+  }
+
+  // --- 2. SOFT PREMIUM 3D FIREWORKS ---
+  const fireworks = [];
+  const palette = [0xf7eedf, 0xd5ae98, 0xffca92, 0xb7c8e8, 0xe6bddc];
+
+  function spawnFirework(worldX, worldY) {
+    const pCount = 80;
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(pCount * 3);
+    const vels = [];
+
+    // Default to upper sky / outer margins if auto-spawned
+    const cx = worldX !== undefined ? worldX : randomMarginX() * 0.85;
+    const cy = worldY !== undefined ? worldY : 1.5 + Math.random() * 3.5;
+    const cz = -4 - Math.random() * 4;
+
+    for (let i = 0; i < pCount; i++) {
+      pos[i * 3] = cx;
+      pos[i * 3 + 1] = cy;
+      pos[i * 3 + 2] = cz;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const speed = 0.028 + Math.random() * 0.042;
+      vels.push({
+        x: Math.sin(phi) * Math.cos(theta) * speed,
+        y: Math.cos(phi) * speed,
+        z: Math.sin(phi) * Math.sin(theta) * speed
+      });
+    }
+
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({
+      size: 0.26,
+      map: glowTex,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    const points = new THREE.Points(geo, mat);
+    scene.add(points);
+    fireworks.push({ points, vels, life: 1.0 });
+  }
+
+  // --- 3. INTERACTIVE BREEZE & TAP-TO-LAUNCH ---
+  const pointer = new THREE.Vector3(999, 999, 0);
+  function screenToWorld(clientX, clientY) {
+    const vec = new THREE.Vector3(
+      (clientX / window.innerWidth) * 2 - 1,
+      -(clientY / window.innerHeight) * 2 + 1,
+      0.5
+    );
+    vec.unproject(camera);
+    const dir = vec.sub(camera.position).normalize();
+    const dist = -camera.position.z / dir.z;
+    return camera.position.clone().add(dir.multiplyScalar(dist));
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    pointer.copy(screenToWorld(e.clientX, e.clientY));
+  }, { passive: true });
+
+  window.addEventListener('pointerdown', (e) => {
+    // Launch a firework on tap/click anywhere except buttons, links, or text inputs
+    if (e.target.closest('button, a, input, textarea, label, #author-panel')) return;
+    const pos = screenToWorld(e.clientX, e.clientY);
+    spawnFirework(pos.x, pos.y);
+  }, { passive: true });
+
+  let nextBurst = 1.4;
+  let clock = 0;
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const pauseBtn = document.getElementById('motion');
+    if (pauseBtn && pauseBtn.getAttribute('aria-pressed') === 'true') return;
+
+    clock += 0.016;
+
+    for (const l of lanterns) {
+      const d = l.userData;
+      // Playful breeze repulsion + warm glow boost when cursor/finger comes near
+      const dx = l.position.x - pointer.x;
+      const dy = l.position.y - pointer.y;
+      const dist = Math.hypot(dx, dy);
+      let glowBoost = 0;
+      if (dist < 2.8 && dist > 0.01) {
+        const force = (2.8 - dist) * 0.0022;
+        d.vx += (dx / dist) * force;
+        d.vy += (dy / dist) * force;
+        glowBoost = (2.8 - dist) * 0.14;
+      }
+
+      d.vx *= 0.94;
+      d.vy *= 0.94;
+
+      l.position.x += Math.sin(clock * d.swaySpeed + d.phase) * 0.003 + d.vx;
+      l.position.y += d.speedY + d.vy;
+      l.rotation.z = Math.sin(clock * d.swaySpeed + d.phase) * 0.09 - d.vx * 2.5;
+
+      // Softly dim lanterns near center reading column so text stays 100% readable
+      const centerFade = Math.min(1, 0.35 + Math.abs(l.position.x) * 0.22);
+      d.bodyMat.opacity = Math.min(0.95, 0.62 * centerFade + glowBoost);
+      d.haloMat.opacity = Math.min(1.0, 0.68 * centerFade + glowBoost);
+
+      if (l.position.y > 9.5) {
+        l.position.y = -9.5;
+        l.position.x = randomMarginX();
+        d.vx = d.vy = 0;
+      }
+    }
+
+    if (clock > nextBurst) {
+      spawnFirework();
+      nextBurst = clock + 2.5 + Math.random() * 1.8;
+    }
+
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      const fw = fireworks[i];
+      const arr = fw.points.geometry.attributes.position.array;
+      for (let j = 0; j < fw.vels.length; j++) {
+        fw.vels[j].x *= 0.965;
+        fw.vels[j].y = fw.vels[j].y * 0.965 - 0.00042;
+        fw.vels[j].z *= 0.965;
+        arr[j * 3] += fw.vels[j].x;
+        arr[j * 3 + 1] += fw.vels[j].y;
+        arr[j * 3 + 2] += fw.vels[j].z;
+      }
+      fw.points.geometry.attributes.position.needsUpdate = true;
+      fw.life -= 0.013;
+      fw.points.material.opacity = Math.max(0, fw.life * 0.85);
+
+      if (fw.life <= 0) {
+        scene.remove(fw.points);
+        fw.points.geometry.dispose();
+        fw.points.material.dispose();
+        fireworks.splice(i, 1);
+      }
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.position.z = window.innerWidth < 768 ? 17 : 13;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  animate();
+})();
 </script></body></html>
