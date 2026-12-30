@@ -378,7 +378,7 @@ if (form && form.action.includes('formspree.io')) {
 
   let W = 0, H = 0, dpr = 1;
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1,);
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = W * dpr;
@@ -399,7 +399,7 @@ if (form && form.action.includes('formspree.io')) {
   }
 
   const lanterns = [];
-  const count = isMobile() ? 16 : 26;
+  const count = isMobile() ? 10 : 20;
   for (let i = 0; i < count; i++) {
     lanterns.push({
       x: marginX(),
@@ -594,5 +594,15 @@ if (form && form.action.includes('formspree.io')) {
 
   setTimeout(() => spawnFirework(), 900);
   draw();
+})();
+</script><script>
+(() => {
+  const sky = document.getElementById('sky');
+  if (sky) {
+    sky.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      setTimeout(() => location.reload(), 400);
+    }, false);
+  }
 })();
 </script></body></html>
