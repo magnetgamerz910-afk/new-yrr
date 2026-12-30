@@ -25,7 +25,7 @@
   background: radial-gradient(circle at 75% 22%, #2b233d 0%, #0d1530 45%, #060918 100%) !important;
 } 
 </style></head><body>
-<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="sky" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100dvh;z-index:0;pointer-events:none;"></canvas>
 <header><a class="brand" href="#home"><span>✧</span> Midnight, with you</a><nav aria-label="Main navigation"><a href="#moments">Little wishes</a><a href="#letter">The letter</a><a href="#reply">Your reply</a></nav><button class="sound" id="color">Change the starlight ↗</button></header>
 <main><section class="hero" id="home"><div class="eyebrow">A new year. A sky full of possibilities.</div><h1>Another year.<br>Still, <em>you.</em></h1><p class="intro">Of all the stars I could wish upon,<br>I'd choose the one that led me to you.</p><a class="pill" href="#moments">Open your midnight wish <span>↓</span></a><span class="margin-year">2027 · OUR NEXT CHAPTER</span><div class="hero-bottom"><span>01 / A LITTLE BEGINNING</span><span>Move gently. The stars will follow.</span></div></section>
 <section id="moments"><div class="reveal"><div class="eyebrow">01 / Little wishes</div><h2>For the days<br><em>we haven't met yet.</em></h2><p class="section-copy">Not resolutions. Just a few quiet hopes for our next trip around the sun.</p></div><div class="notes reveal"><article class="note"><span class="n">I / MORE ORDINARY MAGIC</span><h3>The everyday kind of beautiful.</h3><p contenteditable="true" role="textbox" aria-label="Edit first wish" data-save="note0">Slow mornings, long walks, and a little more time with our phones forgotten.</p></article><article class="note"><span class="n">II / A LITTLE COURAGE</span><h3>A world worth discovering.</h3><p contenteditable="true" role="textbox" aria-label="Edit second wish" data-save="note1">New places, brave beginnings, and saying yes to the dreams we keep saving for later.</p></article><article class="note"><span class="n">III / ALWAYS A SOFT PLACE</span><h3>Home, wherever we are.</h3><p contenteditable="true" role="textbox" aria-label="Edit third wish" data-save="note2">A hand to hold when the days get heavy. A reminder that we are on the same side.</p></article></div><p class="edit-hint">Make these wishes yours: open Author mode to edit any text. <span id="save-state">Edits are saved on this device when browser storage is available.</span></p></section>
@@ -145,7 +145,7 @@ if (form && form.action.includes('formspree.io')) {
   }, true);
 }
 </script>
-  <script>
+<script>
 (() => {
   const canvas = document.getElementById('sky');
   if (!canvas) return;
